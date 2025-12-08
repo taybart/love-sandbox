@@ -53,7 +53,7 @@ function player:update(dt)
 
   -- physics
   if self.y_velocity ~= 0 then
-    if animation_key ~= "crouch" then
+    if animation_key ~= "crouch" and animation_key ~= "attack" then
       animation_key = "jump"
     end
     self.y = self.y + self.y_velocity * dt
@@ -72,6 +72,13 @@ end
 
 function player:draw()
   self.animations[self.animations.current]:draw(self.x, self.y, 0, self.direction * 1.5, 1.5)
+end
+
+function player:keypressed(key)
+  if key == "space" then
+    -- Reset attack animation when space is first pressed
+    self.animations.attack:reset()
+  end
 end
 
 return {

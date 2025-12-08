@@ -20,6 +20,10 @@ function love.update(dt)
   player:update(dt)
 end
 
+function love.keypressed(key)
+  player:keypressed(key)
+end
+
 function love.draw()
   love.graphics.setColor(1, 1, 1) -- This sets the platform color to white.
   love.graphics.rectangle("fill", platform.x, platform.y, platform.width, platform.height)

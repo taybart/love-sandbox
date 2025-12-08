@@ -8,6 +8,10 @@ function animation:update(dt)
   end
 end
 
+function animation:reset()
+  self.currentTime = 0
+end
+
 function animation:sprite_index(dt)
   return math.floor(self.currentTime / self.duration * #self.quads) + 1
 end

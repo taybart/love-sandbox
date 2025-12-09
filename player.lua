@@ -3,18 +3,21 @@ local animation = require("./animation")
 local player = {}
 player.__index = player
 
-function player:load()
-  -- Player
-  self.x = (love.graphics.getWidth() / 2) -- This sets the self at the middle of the screen based on the width of the game window.
-  self.y = love.graphics.getHeight() - 95 -- Start self above the platform
+function player:load(world)
+  -- Physics body - position player so feet are on platform
+  local startX = love.graphics.getWidth() / 2
+  local startY = love.graphics.getHeight() - 95 -- Subtract half height to place feet on platform
+
+  self.body = love.physics.newBody(world, startX, startY, "dynamic")
+  self.shape = love.physics.newRectangleShape(50, 80) -- Match sprite size
+  self.fixture = love.physics.newFixture(self.body, self.shape, 1)
+  self.fixture:setFriction(0.3)
+  self.fixture:setRestitution(0.1) -- Slight bounce
+
+  self.body:setFixedRotation(true) -- Prevent rotation
 
   self.speed = 200
-  self.ground = love.graphics.getHeight() - 95 -- Platform is at bottom with height 20
-
-  self.y_velocity = 0                         -- Whenever the character hasn't jumped yet, the Y-Axis velocity is always at 0.
-
-  self.jump_height = -500                     -- Whenever the character jumps, he can reach this height.
-  self.gravity = -1000                        -- Whenever the character falls, he will descend at this rate.
+  self.jump_height = 500
   self.direction = 1
 
   self.animations = {
@@ -29,49 +32,54 @@ end
 
 function player:update(dt)
   local animation_key = "idle"
+  local vx, vy = self.body:getLinearVelocity()
 
+  -- Horizontal movement
   if love.keyboard.isDown("s") then
     animation_key = "crouch"
   elseif love.keyboard.isDown("d") then
     animation_key = "run"
     self.direction = 1
-    self.x = self.x + (self.speed * dt)
+    self.body:setLinearVelocity(self.speed, vy)
   elseif love.keyboard.isDown("a") then
     animation_key = "run"
     self.direction = -1
-    self.x = self.x - (self.speed * dt)
+    self.body:setLinearVelocity(-self.speed, vy)
+  else
+    -- Stop horizontal movement when no keys pressed
+    self.body:setLinearVelocity(0, vy)
   end
-  if love.keyboard.isDown("w") then
+
+  -- Jumping
+  if love.keyboard.isDown("w") and math.abs(vy) < 10 then -- Only jump when on ground
     animation_key = "jump"
-    if self.y_velocity == 0 then
-      self.y_velocity = self.jump_height
-    end
+    self.body:setLinearVelocity(vx, -self.jump_height)
   end
+
   if love.keyboard.isDown("space") then
     animation_key = "attack"
   end
 
-  -- physics
-  if self.y_velocity ~= 0 then
+  -- Auto-detect jumping/falling
+  if math.abs(vy) > 10 then
     if animation_key ~= "crouch" and animation_key ~= "attack" then
       animation_key = "jump"
     end
-    self.y = self.y + self.y_velocity * dt
-    self.y_velocity = self.y_velocity - self.gravity * dt
-  end
-  if self.y > self.ground then
-    self.y_velocity = 0
-    self.y = self.ground
   end
 
   -- animations
-
   self.animations.current = animation_key
   self.animations[self.animations.current]:update(dt)
 end
 
 function player:draw()
-  self.animations[self.animations.current]:draw(self.x, self.y, 0, self.direction * 1.5, 1.5)
+  local x, y = self.body:getPosition()
+  -- Center sprite on physics body (offset by half sprite dimensions)
+  local offsetX = self.direction * 15
+  local offsetY = 25
+
+  -- Pass physics body width (50) for proper flip offset calculation
+  self.animations[self.animations.current]:draw(x, y, 0, self.direction * 1.5, 1.5, offsetX, offsetY, 50)
 end
 
 function player:keypressed(key)

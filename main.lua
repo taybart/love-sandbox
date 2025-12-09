@@ -3,9 +3,13 @@ lick.reset = true
 lick.clearPackages = true
 lick.updateAllFiles = true
 
-local player = require("./player").new()
-local platform = {}
-local world = nil
+-- TODO: should this create a player or should we revert to a player.new() invocation
+local player = require("./player")
+local platform = require("./platform")
+
+local groundPlatform = {}
+local platforms = {}
+local world = {}
 local debugMode = true
 
 function love.load()
@@ -13,16 +17,17 @@ function love.load()
   love.physics.setMeter(64)
   world = love.physics.newWorld(0, 9.81 * 64, true) -- Earth gravity
 
-  -- Platform physics
-  platform.body = love.physics.newBody(world, love.graphics.getWidth() / 2, love.graphics.getHeight() - 10, "static")
-  platform.shape = love.physics.newRectangleShape(love.graphics.getWidth(), 20)
-  platform.fixture = love.physics.newFixture(platform.body, platform.shape)
+  local width = love.graphics.getWidth()
+  local height = love.graphics.getHeight()
+  -- Create ground platform
+  groundPlatform = platform.new(world, width / 2, height - 10, width, 20)
 
-  -- Visual platform (for drawing)
-  platform.width = love.graphics.getWidth()
-  platform.height = 20
-  platform.x = 0
-  platform.y = love.graphics.getHeight() - platform.height
+  -- Create additional platforms
+  platforms = {
+    platform.new(world, width / 2, height - 150, 200, 20),
+    platform.new(world, width / 2 + 150, height - 250, 150, 20),
+    platform.new(world, width / 2 - 200, height - 300, 180, 20),
+  }
 
   player:load(world)
 end
@@ -41,7 +46,15 @@ end
 
 function love.draw()
   love.graphics.setColor(1, 1, 1) -- This sets the platform color to white.
-  love.graphics.rectangle("fill", platform.x, platform.y, platform.width, platform.height)
+
+  -- Draw ground platform
+  groundPlatform:draw()
+
+  -- Draw additional platforms
+  for i = 1, #platforms do
+    platforms[i]:draw()
+  end
+
   player:draw()
 
   -- Debug physics bodies (press F1 to toggle)
@@ -55,15 +68,13 @@ function love.draw()
     love.graphics.setColor(0, 1, 0)
     love.graphics.circle("fill", playerX, playerY, 3)
 
-    -- Draw platform physics body
+    -- Draw platform physics bodies
     love.graphics.setColor(1, 0, 0)
-    love.graphics.rectangle(
-      "line",
-      platform.body:getX() - platform.width / 2,
-      platform.body:getY() - 10,
-      platform.width,
-      20
-    )
+    groundPlatform:drawDebug()
+
+    for i = 1, #platforms do
+      platforms[i]:drawDebug()
+    end
 
     love.graphics.setColor(1, 1, 1) -- Reset color
   end

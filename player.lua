@@ -51,7 +51,7 @@ function player:update(dt)
   end
 
   -- Jumping
-  if love.keyboard.isDown("w") and math.abs(vy) < 10 then -- Only jump when on ground
+  if love.keyboard.isDown("w") and math.abs(vy) <= 1 then -- Only jump when on ground
     animation_key = "jump"
     self.body:setLinearVelocity(vx, -self.jump_height)
   end
@@ -61,7 +61,7 @@ function player:update(dt)
   end
 
   -- Auto-detect jumping/falling
-  if math.abs(vy) > 10 then
+  if math.abs(vy) > 3 then
     if animation_key ~= "crouch" and animation_key ~= "attack" then
       animation_key = "jump"
     end
@@ -89,10 +89,6 @@ function player:keypressed(key)
   end
 end
 
-return {
-  new = function()
-    local p = {}
-    setmetatable(p, player)
-    return p
-  end,
-}
+local p = {}
+setmetatable(p, player)
+return p

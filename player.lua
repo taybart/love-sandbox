@@ -9,7 +9,7 @@ function player:load(world)
   local startY = love.graphics.getHeight() - 95 -- Subtract half height to place feet on platform
 
   self.body = love.physics.newBody(world, startX, startY, "dynamic")
-  self.shape = love.physics.newRectangleShape(50, 80) -- Match sprite size
+  self.shape = love.physics.newRectangleShape(50, 60) -- Match sprite size
   self.fixture = love.physics.newFixture(self.body, self.shape, 1)
   self.fixture:setFriction(0.3)
   self.fixture:setRestitution(0.1) -- Slight bounce
@@ -17,7 +17,7 @@ function player:load(world)
   self.body:setFixedRotation(true) -- Prevent rotation
 
   self.speed = 200
-  self.jump_height = 500
+  self.jump_height = 400
   self.direction = 1
 
   self.animations = {
@@ -76,7 +76,7 @@ function player:draw()
   local x, y = self.body:getPosition()
   -- Center sprite on physics body (offset by half sprite dimensions)
   local offsetX = self.direction * 15
-  local offsetY = 25
+  local offsetY = 30
 
   -- Pass physics body width (50) for proper flip offset calculation
   self.animations[self.animations.current]:draw(x, y, 0, self.direction * 1.5, 1.5, offsetX, offsetY, 50)

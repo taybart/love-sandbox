@@ -63,7 +63,7 @@ function love.draw()
 
     -- Draw player physics body
     local playerX, playerY = player.body:getPosition()
-    love.graphics.rectangle("line", playerX - 25, playerY - 40, 50, 80)
+    love.graphics.rectangle("line", playerX - 25, playerY - 30, 50, 60)
     -- Draw center point
     love.graphics.setColor(0, 1, 0)
     love.graphics.circle("fill", playerX, playerY, 3)
